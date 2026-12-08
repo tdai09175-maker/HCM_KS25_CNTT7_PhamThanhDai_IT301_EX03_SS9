@@ -1,130 +1,88 @@
-Phân tích và thiết kế: đặt cọc CellphoneS
-1. Input / Output
-Chức năng	Dữ liệu nhập (kiểu)	Kết quả in ra khi hợp lệ	Thông báo trong các bẫy
-Xem toàn bộ danh sách	Không có	In toàn bộ danh sách khách đặt cọc và tổng số khách	Danh sách rỗng nếu chưa có khách
-Khách đặt cọc (thêm cuối)	Mã khách (str)	Thêm khách mới vào cuối danh sách, thông báo vị trí khách	Mã khách không được để trống
-Chèn khách ưu tiên	Vị trí (int), mã khách (str)	Chèn khách vào vị trí được chọn trong danh sách	Vị trí âm, vượt quá số node, nhập sai kiểu dữ liệu
-Hủy suất theo vị trí	Vị trí cần hủy (int)	Xóa khách tại vị trí chỉ định và cập nhật lại danh sách	Danh sách rỗng, vị trí không tồn tại
-Xem một trang khách	Vị trí bắt đầu (int)	Hiển thị tối đa số khách trong một trang từ vị trí bắt đầu	Vị trí không hợp lệ, nhập không phải số
-2. Luồng chương trình
-Bắt đầu chương trình
-        |
-        v
-Khởi tạo Linked List
-        |
-        v
-Hiển thị menu
-        |
-        v
-Người dùng chọn chức năng
-        |
-        +----------------+
-        |                |
-        v                v
-      Case 1           Case 2
-   Xem danh sách    Thêm khách
-        |                |
-        v                v
-   Duyệt Linked     add_last()
-   List lấy dữ liệu     |
-        |                |
-        +----------------+
-        |
-        v
-      Case 3
- Chèn khách ưu tiên
-        |
-        v
-    insert_at()
-        |
-        v
- Tìm node trước vị trí
-        |
-        v
- Nối node mới vào danh sách
+# Phân tích và thiết kế
 
-        |
-        v
-      Case 4
-  Hủy suất theo vị trí
-        |
-        v
-    cancel_at()
-        |
-        v
- Tìm node cần xóa
-        |
-        v
- Cập nhật liên kết next
+## 1. Input / Output và luồng chức năng
 
-        |
-        v
-      Case 5
-       Thoát
-3. Sơ đồ con trỏ khi chèn, hủy
-a. Chèn node (insert_at)
-Danh sách ban đầu:
-head
- |
- v
-A  →  B  →  C  →  D
-Chèn X vào vị trí trước C:
-insert_at(2, "X")
-Bước 1: Tạo node mới
-new_node
+| Chức năng | Input | Trường hợp thường | Trường hợp bẫy |
+|---|---|---|---|
+| Xem toàn bộ | Không có | In `A -> B -> None` và `Tổng: n khách` | Danh sách rỗng in `None` và tổng 0 |
+| Xem trang | Vị trí bắt đầu 1..n | In tối đa 3 khách theo định dạng `vị trí. mã` | Không phải số hoặc ngoài khoảng; in `Lỗi: ...` |
+| Đặt cọc | Mã khách | Thêm cuối, in mã và vị trí mới | Mã sai hoặc trùng; không thay đổi danh sách |
+| Chèn ưu tiên | Mã và vị trí 1..n+1 | Chèn đúng vị trí; in mã và vị trí | Kiểm tra mã trước, sau đó kiểm tra vị trí |
+| Hủy suất | Vị trí 1..n | Xóa node, cập nhật `head`/`tail`; in mã và vị trí | Danh sách rỗng hoặc vị trí sai |
+| Thoát | Chọn 5 | In lời tạm biệt và kết thúc vòng lặp | Chọn menu khác ngoài 1..5 thì in thông báo lỗi |
 
-   X → None
-Bước 2: Cho node mới nối tới node phía sau
-B        C
+Luồng chính:
 
-X ─────→ C
-Tương đương:
-new_node.next = current.next
-Bước 3: Node trước nối tới node mới
-A → B → X → C → D
-Tương đương:
-current.next = new_node
-b. Hủy node (cancel_at)
-Danh sách:
-A → B → C → D
-Xóa C.
+```text
+Khởi tạo danh sách mẫu
+  -> In menu
+  -> Đọc lựa chọn
+  -> Gọi chức năng tương ứng
+  -> Bắt lỗi dữ liệu và in "Lỗi: <thông báo>"
+  -> Quay lại menu
+  -> Chọn 5 thì thoát
+```
 
-Tìm node trước C:
-current
-  |
-  v
-A → B → C → D
-Cho B bỏ qua C:
-current.next = current.next.next
-Kết quả:
-A → B → D
-Node C bị tách khỏi danh sách.
-4. Số node đi qua và Big-O
-Phương thức	Số node đi qua (vị trí k)	Big-O
-Duyệt toàn bộ danh sách	n node	O(n)
-Thêm cuối (add_last) có tail	0 node (truy cập trực tiếp tail)	O(1)
-Chèn vị trí k (insert_at)	Đi qua k node để tìm vị trí	O(k), trường hợp xấu nhất O(n)
-Hủy vị trí k (cancel_at)	Đi qua k node để tìm node trước node cần xóa	O(k), trường hợp xấu nhất O(n)
-Lấy trang (page)	Đi tới vị trí bắt đầu + số node cần lấy	O(k + m)
-Trong đó:
-- n: tổng số node trong danh sách
-- k: vị trí cần thao tác
-- m: số lượng phần tử cần hiển thị
-5. So với list Python
-Thao tác	Linked List	Python list
-Thêm cuối	O(1) nếu có tail	O(1) trung bình
-Chèn đầu	O(1)	O(n) vì phải dịch phần tử
-Chèn giữa	O(k) vì phải đi tới vị trí	O(n) vì phải dịch phần tử phía sau
-Xóa giữa	O(k) vì chỉ đổi liên kết	O(n) vì phải dồn phần tử
-Truy cập phần tử theo vị trí	O(n) vì phải duyệt từng node	O(1) vì có index
-Bộ nhớ	Mỗi node chứa thêm con trỏ next	Lưu liên tục trong bộ nhớ
-Nhận xét:
-Linked List phù hợp với các bài toán thường xuyên thêm, xóa node vì chỉ cần thay đổi liên kết giữa các node.
+## 2. Thiết kế danh sách liên kết đơn
 
-Python list phù hợp với việc truy cập nhanh theo vị trí vì có thể lấy trực tiếp bằng index.
+Mỗi node có `value` và `next`. `head` trỏ khách đầu tiên, `tail` trỏ khách cuối.
 
-Trong bài toán đặt cọc CellphoneS, Linked List phù hợp vì khách có thể:
-- thêm khách mới vào cuối,
-- chèn khách ưu tiên,
-- hủy suất bất kỳ vị trí nào.
-Các thao tác này chủ yếu cần thay đổi liên kết node thay vì dịch chuyển toàn bộ dữ liệu như Python list.
+### Chèn ở đầu (index 0)
+
+```text
+Trước: head -> A -> B -> tail C
+Sau tạo X:
+head -> X -> A -> B -> tail C
+
+X.next = A
+head = X
+```
+
+Nếu danh sách rỗng, `X` vừa là `head` vừa là `tail`.
+
+### Chèn ở giữa (index k)
+
+```text
+Tìm node đứng trước index k:
+A -> B -> C -> D
+
+X.next = C
+B.next = X
+
+Kết quả: A -> B -> X -> C -> D
+```
+
+### Chèn sau tail (index n)
+
+```text
+tail.next = X
+tail = X
+
+Kết quả: A -> B -> C -> X
+```
+
+### Hủy node cuối (index n-1)
+
+```text
+Tìm node đứng trước tail:
+A -> B -> C
+B.next = C.next  // C.next là None
+tail = B
+
+Kết quả: A -> B -> tail
+```
+
+Nếu hủy node duy nhất: `head = None`, `tail = None`.
+
+## 3. Duyệt và Big-O
+
+| Phương thức | Số node phải đi qua | Big-O |
+|---|---:|---:|
+| `count()` | n | O(n) |
+| `get(index)` | index+1 | O(n) |
+| `insert_at(index, value)` | Tối đa index-1 để tìm node trước | O(n) |
+| `remove_at(index)` | Tối đa index | O(n) |
+| `page(start_text)` | start-1 + tối đa 3 node | O(n) |
+| `add_last(value)` | 0 nhờ `tail` | O(1) |
+
+So với Python list: chèn hoặc xóa ở đầu danh sách liên kết đều chỉ đổi vài con trỏ O(1), trong khi list Python phải dịch các phần tử còn lại O(n). Truy cập theo chỉ số của linked list tốn O(n), còn Python list truy cập O(1).

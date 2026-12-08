@@ -51,25 +51,13 @@ class PreorderList:
 
     def get(self, index):
         """Giá trị của node thứ index (đếm từ 0); ngoài 0..count()-1 báo IndexError("Chỉ số ngoài phạm vi")."""
-        if index < 0 or index > self.count():
-            raise IndexError('Chỉ số ngoài vùng')
+        if index < 0 or index >= self.count():
+            raise IndexError("Chỉ số ngoài phạm vi")
         
         current = self.head
-
-
         for i in range(index):
             current = current.next
-        
-
         return current.value
-        
-
-
-
-
-
-        
-
     def insert_at(self, index, value):
         """Chèn value để nó đứng ở chỉ số index (0 là trước head, count() là sau tail); ngoài 0..count() báo IndexError("Chỉ số ngoài phạm vi")."""
         if not (0 <= index <= self.count()):
@@ -101,7 +89,25 @@ class PreorderList:
 
     def remove_at(self, index):
         """Xóa node ở chỉ số index, trả về giá trị; ngoài 0..count()-1 báo IndexError("Chỉ số ngoài phạm vi")."""
-        raise NotImplementedError
+        if index < 0 or index >= self.count():
+            raise IndexError("Chỉ số ngoài phạm vi")
+
+        if index == 0:
+            removed = self.head
+            self.head = removed.next
+            if self.head is None:
+                self.tail = None
+            return removed.value
+
+        previous = self.head
+        for i in range(index - 1):
+            previous = previous.next
+
+        removed = previous.next
+        previous.next = removed.next
+        if removed is self.tail:
+            self.tail = previous
+        return removed.value
 
 
 def make_list():
@@ -115,76 +121,75 @@ def make_list():
 def check_code(customers, text):
     """Mã khách viết hoa, bỏ khoảng trắng; sai dạng báo ValueError("Mã khách phải có dạng KH và 3 chữ số"),
     đã có báo ValueError("Khách <mã> đã có trong danh sách")."""
-    raise NotImplementedError
+    code = text.strip().upper()
+    if (
+        len(code) != 5
+        or not code.startswith("KH")
+        or not all("0" <= character <= "9" for character in code[2:])
+    ):
+        raise ValueError("Mã khách phải có dạng KH và 3 chữ số")
+
+    current = customers.head
+    while current is not None:
+        if current.value == code:
+            raise ValueError("Khách %s đã có trong danh sách" % code)
+        current = current.next
+    return code
 
 
 def parse_position(text, largest):
     """Vị trí (số nguyên 1..largest). Không phải số nguyên: ValueError("Vị trí phải là số nguyên");
     ngoài khoảng: ValueError("Vị trí phải từ 1 đến <largest>")."""
-    raise NotImplementedError
+    try:
+        position = int(text)
+    except (TypeError, ValueError):
+        raise ValueError("Vị trí phải là số nguyên")
+
+    if position < 1 or position > largest:
+        raise ValueError("Vị trí phải từ 1 đến %d" % largest)
+    return position
 
 
 def deposit(customers, text):
     """Khách đặt cọc: thêm vào cuối; trả về (mã, vị trí)."""
-    raise NotImplementedError
+    code = check_code(customers, text)
+    customers.add_last(code)
+    return code, customers.count()
 
 
 def prioritize(customers, text, position_text):
     """Chèn khách ưu tiên vào vị trí 1..count()+1; trả về (mã, vị trí). Kiểm tra mã trước, vị trí sau."""
-    raise NotImplementedError
+    code = check_code(customers, text)
+    position = parse_position(position_text, customers.count() + 1)
+    customers.insert_at(position - 1, code)
+    return code, position
 
 
 def cancel_at(customers, position_text):
     """Hủy suất ở vị trí 1..count(); trả về (mã, vị trí). Danh sách rỗng báo ValueError("Danh sách đặt cọc đang trống")."""
     if customers.head is None:
-        raise IndexError("Danh sách rỗng")
+        raise ValueError("Danh sách đặt cọc đang trống")
 
-    # Xóa node đầu
-    if position_text == 0:
-        customers.head = customers.head.next
+    position = parse_position(position_text, customers.count())
+    code = customers.remove_at(position - 1)
+    return code, position
 
-        if customers.head is None:
-            customers.tail = None
 
-        return
-
-    current = customers.head
-
-    # đi tới node đứng trước node cần xóa
-    for i in range(position_text - 1):
-        if current.next is None:
-            raise IndexError("Vị trí không tồn tại")
-
-        current = current.next
-
-    # không có node để xóa
-    if current.next is None:
-        raise IndexError("Vị trí không tồn tại")
-
-    # bỏ qua node cần xóa
-    if current.next == customers.tail:
-        customers.tail = current
-
-    current.next = current.next.next
 def page(customers, start_text):
     """Tối đa PAGE_SIZE khách từ vị trí start (1..count()): list các cặp (vị trí, mã)."""
+    if customers.head is None:
+        raise ValueError("Danh sách đặt cọc đang trống")
 
-    start = int(start_text)
-    result =[]
+    start = parse_position(start_text, customers.count())
+    result = []
     current = customers.head
-
-    for i in range(start-1):
+    for i in range(start - 1):
         current = current.next
-    
-    for i in range(PAGE_SIZE):
-        if current is None:
-            break
 
-        start+=1
-
-        result.append((start,current.value))
-        current=current.next
-
-    
+    position = start
+    while current is not None and len(result) < PAGE_SIZE:
+        result.append((position, current.value))
+        position += 1
+        current = current.next
     return result
     

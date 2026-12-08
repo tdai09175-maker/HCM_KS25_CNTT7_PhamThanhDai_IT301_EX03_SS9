@@ -12,72 +12,70 @@ def show_menu():
     print("4. Hủy suất theo vị trí")
     print("5. Thoát")
 
-def add(customer):
-    code = input('Mã khách:').strip().upper()
-    customer.add_last(code)
-    print(f'Đã nhận cọc của {code},vị trí:{customer.count()}')
-
-def insert(customer):
-
+def add(customers):
     try:
-        index = int(input('nhập vị trí:'))
-    except ValueError:
-        print('Hãy nhập đúng định dạng.')
-    
-    value = input('Nhập giá trị:').strip().upper()
-    customer.insert_at(index,value)
-    print(f"Đã chèn khách {value} vào vị trí {index}")
+        code = input("Mã khách: ").strip()
+        code, position = deposit(customers, code)
+        print("Đã nhận cọc của %s, vị trí %d." % (code, position))
+    except (ValueError, IndexError) as error:
+        print("Lỗi: %s" % error)
 
-def remove(customer):
+def insert(customers):
+    code = input("Mã khách: ").strip()
+    position_text = input("Vị trí: ").strip()
     try:
-        position = int(input('Nhập vị trí muốn xóa:'))
-    except ValueError:
-        print('Nhập đúng định dạng !')
-    
-    cancel_at(customer,position)
-    print('Đã xóa thành công')
+        code, position = prioritize(customers, code, position_text)
+        print("Đã chèn %s vào vị trí %d." % (code, position))
+    except (ValueError, IndexError) as error:
+        print("Lỗi: %s" % error)
+
+def remove(customers):
+    position_text = input("Vị trí hủy: ").strip()
+    try:
+        code, position = cancel_at(customers, position_text)
+        print("Đã hủy suất của %s (vị trí %d)." % (code, position))
+    except (ValueError, IndexError) as error:
+        print("Lỗi: %s" % error)
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    customer = make_list()
+    customers = make_list()
     while True:
         show_menu()
-        choice = input('Hãy nhập chức năng:')
+        choice = input("Chọn chức năng (1-5): ").strip()
 
         match choice:
-            
-            case '1':
-                print('1.Xem toàn bộ / 2.Một trang 3 khách')
-                choose = input('Hãy nhập chức năng:')
-                if choose == '1':
-                    print(customer.to_text())
-                    print(f'Tổng số: {customer.count()}')
-                elif choose == '2':
+            case "1":
+                print("1. Toàn bộ  2. Một trang 3 khách")
+                choose = input("Chọn cách xem: ").strip()
+                if choose == "1":
+                    print(customers.to_text())
+                    print("Tổng: %d khách" % customers.count())
+                elif choose == "2":
                     try:
-                        index = int(input('Từ vị trí:'))
-                        result = page(customer,index)
-                        for i in range(len(result)):
-                            print(f'{result[i][0]}.{result[i][1]}')
-                    except ValueError:
-                        print('Hãy nhập đúng index')
+                        start_text = input("Từ vị trí: ").strip()
+                        for position, code in page(customers, start_text):
+                            print("%d. %s" % (position, code))
+                    except (ValueError, IndexError) as error:
+                        print("Lỗi: %s" % error)
                 else:
-                    print('Vui lòng nhập lại')
-            
-            case '2':
-                add(customer)
-            
-            case '3':
-                insert(customer)
-            
-            case '4':
-                remove(customer)
-            
-            case '5':
-                print('Thoát chương trình')
+                    print("Lựa chọn không hợp lệ.")
+
+            case "2":
+                add(customers)
+
+            case "3":
+                insert(customers)
+
+            case "4":
+                remove(customers)
+
+            case "5":
+                print("Đã lưu danh sách đặt cọc. Tạm biệt!")
                 break
 
             case _:
-                print('Vui lòng nhập lại')
+                print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
                     
 
 
